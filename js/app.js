@@ -6,10 +6,12 @@
 
   var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   var TIPOS = { nuevo: 'Nuevo', mejora: 'Mejora', correccion: 'Corrección', aviso: 'Aviso' };
-  var ARCHIVOS = { inicio: 'inicio.md', guia: 'guia.md', modulos: 'modulos.md', cambios: 'cambios.md' };
+  var ESTADOS = { produccion: 'En producción', desplegar: 'Por desplegar' };
+  var ESTADOS_AYUDA = { produccion: 'Este cambio ya está en vivo en puntokuale.mx.', desplegar: 'Este cambio ya está listo, pero todavía no se publica en puntokuale.mx.' };
+  var ARCHIVOS = { inicio: 'inicio.md', glosario: 'glosario.md', modulos: 'modulos.md', cambios: 'cambios.md' };
 
-  var D = { inicio: '', guia: '', modulos: [], entradas: [] };
-  var filtro = { tipo: '', modulo: '' };
+  var D = { inicio: '', glosario: '', modulos: [], entradas: [] };
+  var filtro = { tipo: '', modulo: '', estado: '' };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -116,10 +118,11 @@
       var r = metaYCuerpo(s.lineas), meta = r.meta;
       var tipoK = norm(meta.tipo || 'mejora'); if (!TIPOS[tipoK]) tipoK = 'mejora';
       var fecha = (meta.fecha || '').trim();
+      var en = norm(meta.estado || ''), estado = /produccion|vivo/.test(en) ? 'produccion' : (/desplegar|pendiente/.test(en) ? 'desplegar' : '');
       return {
         id: (fecha || 'sf') + '-' + (slug(s.titulo) || n),
         titulo: s.titulo, fecha: fecha, modulo: meta.modulo || 'General', moduloSlug: slug(meta.modulo || 'General'),
-        tipo: tipoK, version: meta.version || '', ejemplo: /^(si|sí|true|1|x)$/i.test(norm(meta.ejemplo || '')),
+        tipo: tipoK, estado: estado, version: meta.version || '', ejemplo: /^(si|sí|true|1|x)$/i.test(norm(meta.ejemplo || '')),
         cuerpo: r.cuerpo,
         capturas: r.caps.map(function (c) { var p = c.split('|'); return { src: p[0].trim(), pie: (p[1] || '').trim() }; })
       };
@@ -154,6 +157,7 @@
     return '<article class="entrada" id="' + esc(e.id) + '">' +
       '<h3 id="t-' + esc(e.id) + '">' + inline(e.titulo) + '<a class="ancla" href="#/registro/' + esc(e.id) + '" title="Enlace a este cambio">#</a></h3>' +
       '<div class="meta"><span class="tag t-' + e.tipo + '">' + TIPOS[e.tipo] + '</span>' +
+      (e.estado ? '<span class="estado-tag e-' + e.estado + '" title="' + ESTADOS_AYUDA[e.estado] + '">' + ESTADOS[e.estado] + '</span>' : '') +
       (mostrarModulo ? '<a class="chip-mod" href="#/modulo/' + e.moduloSlug + '">' + esc(e.modulo) + '</a>' : '') +
       '<time datetime="' + esc(e.fecha) + '">' + fechaLarga(e.fecha) + '</time>' +
       (e.version ? '<span class="version">v' + esc(e.version.replace(/^v/i, '')) + '</span>' : '') +
@@ -182,11 +186,12 @@
     };
     var tipos = [['', 'Todos']].concat(Object.keys(TIPOS).map(function (k) { return [k, TIPOS[k]]; }));
     var mods = [['', 'Todos']].concat(modulosTodos().map(function (m) { return [m.slug, m.nombre]; }));
-    return '<div class="filtros"><div class="fila"><span class="et">Tipo</span>' + pills(tipos, 'tipo') + '</div>' +
+    var estados = [['', 'Todos'], ['produccion', 'En producción'], ['desplegar', 'Por desplegar']];
+    return '<div class="filtros"><div class="fila"><span class="et">Estado</span>' + pills(estados, 'estado') + '</div><div class="fila"><span class="et">Tipo</span>' + pills(tipos, 'tipo') + '</div>' +
       '<div class="fila"><span class="et">Módulo</span>' + pills(mods, 'modulo') + '</div></div>';
   }
   function listaRegistro() {
-    var lista = D.entradas.filter(function (e) { return (!filtro.tipo || e.tipo === filtro.tipo) && (!filtro.modulo || e.moduloSlug === filtro.modulo); });
+    var lista = D.entradas.filter(function (e) { return (!filtro.tipo || e.tipo === filtro.tipo) && (!filtro.modulo || e.moduloSlug === filtro.modulo) && (!filtro.estado || e.estado === filtro.estado); });
     if (!lista.length) return '<div class="vacio">No hay cambios con esos filtros.</div>';
     var html = '', mes = '';
     lista.forEach(function (e) {
@@ -211,7 +216,17 @@
       '<h2 id="historial">Historial de cambios</h2>' +
       (es.length ? '<div class="entradas">' + es.map(function (e) { return htmlEntrada(e, false); }).join('') + '</div>' : '<div class="vacio">Todavía no hay cambios registrados para este módulo.</div>');
   }
-  function vistaGuia() { return '<p class="eyebrow">Ayuda</p>' + md(D.guia, {}); }
+  function terminosGlosario() {
+    var s = String(D.glosario || '').replace(/\r/g, ''), i = s.search(/^##\s/m);
+    var intro = i < 0 ? s : s.slice(0, i);
+    var t = secciones(s).sort(function (a, b) { return norm(a.titulo).localeCompare(norm(b.titulo), 'es'); });
+    return { intro: intro.replace(/^#\s+.*$/m, '').trim(), terminos: t };
+  }
+  function vistaGlosario() {
+    var g = terminosGlosario(), usados = {};
+    return '<p class="eyebrow">Referencia</p><h1>Glosario</h1>' + (g.intro ? '<p class="lead">' + inline(g.intro) + '</p>' : '') +
+      g.terminos.map(function (t) { return '<h2 id="' + slug(t.titulo) + '">' + inline(t.titulo) + '</h2>' + md(t.lineas.join('\n'), usados); }).join('');
+  }
   function vistaNoEncontrada() { return '<h1>Página no encontrada</h1><p><a href="#/">Volver al inicio</a></p>'; }
 
   /* ---------- navegación lateral ---------- */
@@ -221,7 +236,7 @@
     $('#sidebar').innerHTML =
       '<h4>Inicio</h4>' + a('#/', 'Bienvenidos', null, ruta[0] === '') + a('#/registro', 'Registro de cambios', D.entradas.length, ruta[0] === 'registro') +
       '<h4>Módulos</h4>' + mods.map(function (m) { return a('#/modulo/' + m.slug, m.nombre, entradasDe(m.slug).length, ruta[0] === 'modulo' && ruta[1] === m.slug); }).join('') +
-      '<h4>Ayuda</h4>' + a('#/guia', 'Cómo agregar un cambio', null, ruta[0] === 'guia');
+      '<h4>Referencia</h4>' + a('#/glosario', 'Glosario', null, ruta[0] === 'glosario');
   }
 
   /* ---------- tabla "En esta página" ---------- */
@@ -254,17 +269,17 @@
     if (r[0] === '') { html = vistaInicio(); }
     else if (r[0] === 'registro') { html = vistaRegistro(); titulo = 'Registro de cambios'; }
     else if (r[0] === 'modulo') { html = vistaModulo(r[1]); titulo = nombreModulo(r[1]); }
-    else if (r[0] === 'guia') { html = vistaGuia(); titulo = 'Cómo agregar un cambio'; }
+    else if (r[0] === 'glosario') { html = vistaGlosario(); titulo = 'Glosario'; }
     else html = vistaNoEncontrada();
     c.innerHTML = html;
     document.title = (titulo === 'Registro de cambios' ? '' : titulo + ' · ') + 'Registro de cambios · Punto Kuale';
     renderSidebar(r); renderToc();
     document.body.classList.remove('menu-abierto');
-    var objetivo = r[0] === 'registro' && r[1] ? document.getElementById(r[1]) : null;
+    var objetivo = (r[0] === 'registro' || r[0] === 'glosario') && r[1] ? document.getElementById(r[1]) : null;
     if (objetivo) {
       setTimeout(function () { objetivo.scrollIntoView({ block: 'start' }); objetivo.classList.add('resaltada'); setTimeout(function () { objetivo.classList.remove('resaltada'); }, 2200); }, 60);
     } else window.scrollTo(0, 0);
-    if (r[0] === 'registro' && r[1] && !objetivo) filtro = { tipo: '', modulo: '' };
+    if (r[0] === 'registro' && r[1] && !objetivo) filtro = { tipo: '', modulo: '', estado: '' };
   }
 
   /* ---------- buscador ---------- */
@@ -274,13 +289,16 @@
     indice = [];
     D.entradas.forEach(function (e) {
       var texto = plano(md(e.cuerpo, {})) + ' ' + e.capturas.map(function (c) { return c.pie; }).join(' ');
-      indice.push({ grupo: 'Cambios', titulo: e.titulo, texto: texto, extra: e.modulo + ' · ' + TIPOS[e.tipo] + ' · ' + fechaLarga(e.fecha), href: '#/registro/' + e.id, hay: ' ' + norm([e.titulo, e.modulo, TIPOS[e.tipo], e.fecha, fechaLarga(e.fecha), e.version, texto].join(' ')).replace(/[^a-z0-9]+/g, ' ') });
+      indice.push({ grupo: 'Cambios', titulo: e.titulo, texto: texto, extra: e.modulo + ' · ' + TIPOS[e.tipo] + ' · ' + fechaLarga(e.fecha), href: '#/registro/' + e.id, hay: ' ' + norm([e.titulo, e.modulo, TIPOS[e.tipo], e.estado ? ESTADOS[e.estado] : '', e.fecha, fechaLarga(e.fecha), e.version, texto].join(' ')).replace(/[^a-z0-9]+/g, ' ') });
     });
     modulosTodos().forEach(function (m) {
       var texto = m.resumen + ' ' + plano(md(m.cuerpo, {}));
       indice.push({ grupo: 'Módulos', titulo: m.nombre, texto: texto, extra: entradasDe(m.slug).length + (entradasDe(m.slug).length === 1 ? ' cambio' : ' cambios'), href: '#/modulo/' + m.slug, hay: ' ' + norm(m.nombre + ' ' + texto).replace(/[^a-z0-9]+/g, ' ') });
     });
-    indice.push({ grupo: 'Ayuda', titulo: 'Cómo agregar un cambio', texto: plano(md(D.guia, {})), extra: 'Guía', href: '#/guia', hay: ' ' + norm('como agregar un cambio guia ' + plano(md(D.guia, {}))).replace(/[^a-z0-9]+/g, ' ') });
+    terminosGlosario().terminos.forEach(function (t) {
+      var tx = plano(md(t.lineas.join('\n'), {}));
+      indice.push({ grupo: 'Glosario', titulo: t.titulo, texto: tx, extra: 'Glosario', href: '#/glosario/' + slug(t.titulo), hay: ' ' + norm(t.titulo + ' ' + tx).replace(/[^a-z0-9]+/g, ' ') });
+    });
   }
   function resaltar(texto, tokens) {
     var t = esc(texto);
@@ -354,8 +372,8 @@
 
   function arrancar() {
     eventos();
-    Promise.all([cargar(ARCHIVOS.inicio), cargar(ARCHIVOS.guia), cargar(ARCHIVOS.modulos), cargar(ARCHIVOS.cambios)]).then(function (r) {
-      D.inicio = r[0]; D.guia = r[1]; D.modulos = parseModulos(r[2]); D.entradas = parseCambios(r[3]);
+    Promise.all([cargar(ARCHIVOS.inicio), cargar(ARCHIVOS.glosario), cargar(ARCHIVOS.modulos), cargar(ARCHIVOS.cambios)]).then(function (r) {
+      D.inicio = r[0]; D.glosario = r[1]; D.modulos = parseModulos(r[2]); D.entradas = parseCambios(r[3]);
       if (D.entradas.some(function (e) { return e.ejemplo; })) {
         var b = $('#banner'); b.hidden = false;
         b.innerHTML = '<strong>Contenido de ejemplo.</strong> Las entradas marcadas como “Ejemplo” son ilustrativas; reemplázalas en <code>cambios.md</code> con datos reales.';

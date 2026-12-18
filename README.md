@@ -10,7 +10,7 @@ Sitio web estático con las actualizaciones, ajustes y cambios de **puntokuale.m
 | `capturas/` | Imágenes (PNG/JPG) de las capturas | **Sí**, agrega archivos |
 | `modulos.md` | Lista de módulos y su descripción (menú lateral) | Solo si hay un módulo nuevo |
 | `inicio.md` | Texto de la página de inicio | Rara vez |
-| `guia.md` | Página «Cómo agregar un cambio» | Rara vez |
+| `glosario.md` | Glosario de términos para personas no técnicas (`## Término` y su explicación) | Cuando haga falta |
 | `index.html`, `css/`, `js/`, `assets/` | Diseño y funcionamiento del sitio | No |
 | `ver-local.ps1` | Abre el sitio en tu computadora para revisarlo | Se ejecuta |
 
@@ -24,6 +24,7 @@ Sitio web estático con las actualizaciones, ajustes y cambios de **puntokuale.m
    - Fecha: 2026-12-20
    - Módulo: Empleados
    - Tipo: Mejora
+   - Estado: En producción
    - Captura: capturas/empleados-ficha.png | Cómo se ve ahora la ficha
    Descripción breve de lo que cambió y por qué.
    ```
@@ -32,6 +33,7 @@ Sitio web estático con las actualizaciones, ajustes y cambios de **puntokuale.m
 
 Notas:
 
+- **Estado** puede ser `En producción` (ya está en vivo) o `Por desplegar` (listo, pero aún no se publica). Cuando se publique, cambia solo esa línea.
 - **Tipo** puede ser `Nuevo`, `Mejora`, `Corrección` o `Aviso`.
 - **Módulo** debe escribirse igual que en `modulos.md`.
 - `- Versión: 2.2` es opcional. Varias capturas: repite la línea `- Captura:`.
@@ -62,7 +64,7 @@ Para un subdominio propio (por ejemplo `cambios.puntokuale.mx`): *Settings → P
 
 ## Detalles técnicos (por si algún día lo necesita un desarrollador)
 
-- Sin dependencias ni paso de compilación: `js/app.js` descarga `cambios.md`, `modulos.md`, `inicio.md` y `guia.md`, los interpreta y arma la interfaz (rutas con `#/`, así funciona en GitHub Pages sin configuración).
+- Sin dependencias ni paso de compilación: `js/app.js` descarga `cambios.md`, `modulos.md`, `inicio.md` y `glosario.md`, los interpreta y arma la interfaz (rutas con `#/`, así funciona en GitHub Pages sin configuración).
 - Buscador (`Ctrl K` o `/`) sin acentos ni mayúsculas, sobre título, módulo, tipo, fecha y texto.
 - Diseño responsivo: en pantallas medianas se oculta «En esta página»; en móvil el menú lateral pasa a un panel desplegable.
 - El logo es la variante oficial `PK_H_2colores.svg` y el icono de pestaña es `PK_Favicon.png` (carpeta de variantes de logotipo).
