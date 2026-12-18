@@ -18,7 +18,7 @@ El sistema donde se manejan los procesos de Punto Kuale (empleados, nómina, rec
 Cada una de las áreas del sistema, por ejemplo Reclutamiento, Empleados o Nómina. Cada módulo se encarga de un tema.
 
 ## Dashboard
-Tablero con información resumida y gráficas para consultar de un vistazo. En Punto Kuale, cada usuario ve la información de su sucursal.
+Tablero con información resumida y gráficas para consultar de un vistazo. Viven en el módulo Business Intelligence y cada usuario ve la información de su sucursal.
 
 ## Captura
 Imagen de la pantalla que muestra cómo se ve el cambio **ya terminado** (el estado actual).
@@ -48,10 +48,13 @@ Cada tienda o ubicación de operación. Algunos reportes y tableros se limitan a
 Oferta temporal de uno o varios productos en ciertas sucursales. Se registra en el módulo **Track Promo**.
 
 ## Track Promo
-Tablero para dar de alta promociones, elegir los productos y las sucursales donde aplican y darles seguimiento.
+Tablero para dar de alta promociones, elegir los productos y las sucursales donde aplican y darles seguimiento. Está dentro de Business Intelligence.
 
-## Desarrollo humano
-Área encargada de las personas y su desempeño. Su módulo también permite consultar las ventas de cada sucursal.
+## Business Intelligence
+Módulo con los dashboards (tableros) de análisis del negocio, como Track Promo. Cada usuario ve la información de su sucursal.
+
+## Desarrollo Humano
+Área encargada de las personas y su desempeño. Su módulo incluye el apartado de Ventas por sucursal.
 
 ## Expediente
 Carpeta digital de cada colaborador con sus datos y documentos.

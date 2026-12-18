@@ -122,7 +122,7 @@
       return {
         id: (fecha || 'sf') + '-' + (slug(s.titulo) || n),
         titulo: s.titulo, fecha: fecha, modulo: meta.modulo || 'General', moduloSlug: slug(meta.modulo || 'General'),
-        tipo: tipoK, estado: estado, version: meta.version || '', ejemplo: /^(si|sí|true|1|x)$/i.test(norm(meta.ejemplo || '')),
+        tipo: tipoK, estado: estado, seccion: meta.seccion || '', version: meta.version || '', ejemplo: /^(si|sí|true|1|x)$/i.test(norm(meta.ejemplo || '')),
         cuerpo: r.cuerpo,
         capturas: r.caps.map(function (c) { var p = c.split('|'); return { src: p[0].trim(), pie: (p[1] || '').trim() }; })
       };
@@ -145,6 +145,7 @@
     });
     return lista;
   }
+  function modulosActivos() { return modulosTodos().filter(function (m) { return entradasDe(m.slug).length > 0; }); }
   function entradasDe(slugMod) { return D.entradas.filter(function (e) { return e.moduloSlug === slugMod; }); }
   function nombreModulo(s) { var m = modulosTodos().filter(function (x) { return x.slug === s; })[0]; return m ? m.nombre : s; }
 
@@ -159,6 +160,7 @@
       '<div class="meta"><span class="tag t-' + e.tipo + '">' + TIPOS[e.tipo] + '</span>' +
       (e.estado ? '<span class="estado-tag e-' + e.estado + '" title="' + ESTADOS_AYUDA[e.estado] + '">' + ESTADOS[e.estado] + '</span>' : '') +
       (mostrarModulo ? '<a class="chip-mod" href="#/modulo/' + e.moduloSlug + '">' + esc(e.modulo) + '</a>' : '') +
+      (e.seccion ? '<span class="chip-sec" title="Apartado dentro del módulo">' + esc(e.seccion) + '</span>' : '') +
       '<time datetime="' + esc(e.fecha) + '">' + fechaLarga(e.fecha) + '</time>' +
       (e.version ? '<span class="version">v' + esc(e.version.replace(/^v/i, '')) + '</span>' : '') +
       (e.ejemplo ? '<span class="ejemplo" title="Contenido de ejemplo: reemplázalo con datos reales">Ejemplo</span>' : '') +
@@ -167,7 +169,7 @@
 
   function vistaInicio() {
     var intro = D.inicio.split(/^##\s/m)[0];
-    var mods = modulosTodos(), ult = D.entradas.slice(0, 4);
+    var mods = modulosActivos(), ult = D.entradas.slice(0, 4);
     var pend = D.entradas.filter(function (e) { return e.estado === 'desplegar'; });
     var prod = D.entradas.filter(function (e) { return e.estado === 'produccion'; }).length;
     var ultima = D.entradas.length ? fechaLarga(D.entradas[0].fecha).replace(/ de (\w{3})\w* de (\d{4})$/, ' $1 $2') : '—';
@@ -207,7 +209,7 @@
     };
     var tipos = [['', 'Todos']].concat(Object.keys(TIPOS).map(function (k) { return [k, TIPOS[k]]; }));
     var estados = [['', 'Todos'], ['produccion', 'En producción'], ['desplegar', 'Por desplegar']];
-    var opts = '<option value="">Todos los módulos</option>' + modulosTodos().map(function (m) { return '<option value="' + m.slug + '"' + (filtro.modulo === m.slug ? ' selected' : '') + '>' + esc(m.nombre) + '</option>'; }).join('');
+    var opts = '<option value="">Todos los módulos</option>' + modulosActivos().map(function (m) { return '<option value="' + m.slug + '"' + (filtro.modulo === m.slug ? ' selected' : '') + '>' + esc(m.nombre) + '</option>'; }).join('');
     return '<div class="fbar"><div class="fgrp"><span class="et">Estado</span>' + seg(estados, 'estado') + '</div>' +
       '<div class="fgrp"><label class="et" for="f-modulo">Módulo</label><div class="selwrap"><select id="f-modulo">' + opts + '</select></div></div>' +
       '<div class="fgrp fg-tipo"><span class="et">Tipo</span>' + seg(tipos, 'tipo') + '</div>' +
@@ -271,7 +273,7 @@
 
   /* ---------- navegación lateral ---------- */
   function renderSidebar(ruta) {
-    var mods = modulosTodos();
+    var mods = modulosActivos();
     var a = function (href, txt, n, act) { return '<a href="' + href + '" class="' + (act ? 'activo' : '') + '"><span>' + esc(txt) + '</span>' + (n ? '<span class="n">' + n + '</span>' : '') + '</a>'; };
     $('#sidebar').innerHTML =
       '<h4>General</h4>' + a('#/', 'Últimas actualizaciones', null, ruta[0] === '') + a('#/registro', 'Registro de cambios', D.entradas.length, ruta[0] === 'registro') +
@@ -330,9 +332,9 @@
     indice = [];
     D.entradas.forEach(function (e) {
       var texto = plano(md(e.cuerpo, {})) + ' ' + e.capturas.map(function (c) { return c.pie; }).join(' ');
-      indice.push({ grupo: 'Cambios', titulo: e.titulo, texto: texto, extra: e.modulo + ' · ' + TIPOS[e.tipo] + ' · ' + fechaLarga(e.fecha), href: '#/registro/' + e.id, hay: ' ' + norm([e.titulo, e.modulo, TIPOS[e.tipo], e.estado ? ESTADOS[e.estado] : '', e.fecha, fechaLarga(e.fecha), e.version, texto].join(' ')).replace(/[^a-z0-9]+/g, ' ') });
+      indice.push({ grupo: 'Cambios', titulo: e.titulo, texto: texto, extra: e.modulo + ' · ' + TIPOS[e.tipo] + ' · ' + fechaLarga(e.fecha), href: '#/registro/' + e.id, hay: ' ' + norm([e.titulo, e.modulo, e.seccion, TIPOS[e.tipo], e.estado ? ESTADOS[e.estado] : '', e.fecha, fechaLarga(e.fecha), e.version, texto].join(' ')).replace(/[^a-z0-9]+/g, ' ') });
     });
-    modulosTodos().forEach(function (m) {
+    modulosActivos().forEach(function (m) {
       var texto = m.resumen + ' ' + plano(md(m.cuerpo, {}));
       indice.push({ grupo: 'Módulos', titulo: m.nombre, texto: texto, extra: entradasDe(m.slug).length + (entradasDe(m.slug).length === 1 ? ' cambio' : ' cambios'), href: '#/modulo/' + m.slug, hay: ' ' + norm(m.nombre + ' ' + texto).replace(/[^a-z0-9]+/g, ' ') });
     });

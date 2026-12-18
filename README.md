@@ -33,6 +33,7 @@ Sitio web estático con las actualizaciones, ajustes y cambios de **puntokuale.m
 
 Notas:
 
+- **Sección** (opcional) es el apartado dentro del módulo, por ejemplo `- Sección: Ventas`.
 - **Estado** puede ser `En producción` (ya está en vivo) o `Por desplegar` (listo, pero aún no se publica). Cuando se publique, cambia solo esa línea.
 - **Tipo** puede ser `Nuevo`, `Mejora`, `Corrección` o `Aviso`.
 - **Módulo** debe escribirse igual que en `modulos.md`.

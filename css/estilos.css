@@ -420,3 +420,6 @@ html[data-tema="oscuro"] .glass,html[data-tema="oscuro"] .hero .stat,html[data-t
 html[data-tema="oscuro"] .pend{background:linear-gradient(135deg,rgba(245,180,40,.1),rgba(245,180,40,.035))}
 
 html[data-tema="oscuro"] .zona-glass{--vidrio:linear-gradient(135deg,rgba(255,255,255,.075),rgba(255,255,255,.025))}
+
+.chip-sec{font-size:12px;font-weight:700;color:var(--gris);background:var(--fondo-suave);border-radius:999px;padding:2px 10px}
+.chip-sec::before{content:"› ";color:var(--gris-claro)}

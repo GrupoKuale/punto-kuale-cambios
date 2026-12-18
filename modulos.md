@@ -37,17 +37,12 @@ Control de horarios por sucursal, registros de entrada y salida, y justificació
 
 Periodos de pago, percepciones, deducciones y timbrado de recibos.
 
-## Dashboards
-- Resumen: Tableros de seguimiento por sucursal.
+## Business Intelligence
+- Resumen: Dashboards y tableros de análisis, como Track Promo.
 
-Paneles de consulta; cada usuario ve la información de su sucursal.
+Paneles de consulta con información del negocio. Cada usuario ve solo la información de su sucursal. Incluye **Track Promo**, para registrar y dar seguimiento a promociones.
 
-## Track Promo
-- Resumen: Alta y seguimiento de promociones por producto y sucursal.
-
-Dashboard para registrar promociones, elegir productos y sucursales donde aplican.
-
-## Desarrollo humano
+## Desarrollo Humano
 - Resumen: Seguimiento de personal y ventas por sucursal.
 
-Consulta de ventas y datos de desarrollo humano limitados a la sucursal del usuario.
+Incluye el apartado de **Ventas**, limitado a la sucursal del usuario.
