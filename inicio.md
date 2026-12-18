@@ -1,6 +1,6 @@
-# Registro de cambios de Punto Kuale
+# ¡Bienvenidos!
 
-Aquí se documentan las actualizaciones, ajustes y cambios realizados en **puntokuale.mx** (Odoo), organizados por módulo y por fecha, con una captura del estado actual de cada cambio.
+Este es el sitio de actualizaciones de **Punto Kuale**. Aquí se documentan los ajustes y cambios realizados en **puntokuale.mx** (Odoo), organizados por módulo y por fecha, con una captura del estado actual de cada cambio.
 
 ## Cómo usar este sitio
 

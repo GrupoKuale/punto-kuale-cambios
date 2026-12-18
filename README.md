@@ -65,4 +65,4 @@ Para un subdominio propio (por ejemplo `cambios.puntokuale.mx`): *Settings → P
 - Sin dependencias ni paso de compilación: `js/app.js` descarga `cambios.md`, `modulos.md`, `inicio.md` y `guia.md`, los interpreta y arma la interfaz (rutas con `#/`, así funciona en GitHub Pages sin configuración).
 - Buscador (`Ctrl K` o `/`) sin acentos ni mayúsculas, sobre título, módulo, tipo, fecha y texto.
 - Diseño responsivo: en pantallas medianas se oculta «En esta página»; en móvil el menú lateral pasa a un panel desplegable.
-- El logo `assets/logo.png` se recortó del fondo de pantalla oficial de Punto Kuale (baja resolución); si hay un archivo vectorial o PNG de mayor calidad, reemplaza `assets/logo.png` y `assets/icono.png`.
+- El logo es la variante oficial `PK_H_2colores.svg` y el icono de pestaña es `PK_Favicon.png` (carpeta de variantes de logotipo).

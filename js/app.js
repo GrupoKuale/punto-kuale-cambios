@@ -164,7 +164,7 @@
   function vistaInicio() {
     var ult = D.entradas.slice(0, 4), mods = modulosTodos();
     var ultima = D.entradas.length ? D.entradas[0].fecha : '';
-    return '<p class="eyebrow">Primeros pasos</p>' + md(D.inicio, {}) +
+    return '<p class="eyebrow">Bienvenidos</p>' + md(D.inicio, {}) +
       '<div class="stats"><div class="stat"><b>' + D.entradas.length + '</b><span>cambios registrados</span></div>' +
       '<div class="stat"><b>' + mods.length + '</b><span>módulos</span></div>' +
       '<div class="stat"><b>' + (ultima ? fechaLarga(ultima).replace(/ de (\d{4})$/, ' $1') : '—') + '</b><span>último cambio</span></div></div>' +
@@ -197,7 +197,7 @@
     return html + '</div>';
   }
   function vistaRegistro() {
-    return '<p class="eyebrow">Primeros pasos</p><h1>Registro de cambios</h1>' +
+    return '<p class="eyebrow">Registro</p><h1>Registro de cambios</h1>' +
       '<p class="lead">Todo lo que se ha actualizado en puntokuale.mx, del más reciente al más antiguo. Las capturas muestran el estado actual, ya con el cambio hecho.</p>' +
       barraFiltros() + '<div id="lista-registro">' + listaRegistro() + '</div>';
   }
@@ -219,7 +219,7 @@
     var mods = modulosTodos();
     var a = function (href, txt, n, act) { return '<a href="' + href + '" class="' + (act ? 'activo' : '') + '"><span>' + esc(txt) + '</span>' + (n != null ? '<span class="n">' + n + '</span>' : '') + '</a>'; };
     $('#sidebar').innerHTML =
-      '<h4>Primeros pasos</h4>' + a('#/', 'Descripción general', null, ruta[0] === '') + a('#/registro', 'Registro de cambios', D.entradas.length, ruta[0] === 'registro') +
+      '<h4>Inicio</h4>' + a('#/', 'Bienvenidos', null, ruta[0] === '') + a('#/registro', 'Registro de cambios', D.entradas.length, ruta[0] === 'registro') +
       '<h4>Módulos</h4>' + mods.map(function (m) { return a('#/modulo/' + m.slug, m.nombre, entradasDe(m.slug).length, ruta[0] === 'modulo' && ruta[1] === m.slug); }).join('') +
       '<h4>Ayuda</h4>' + a('#/guia', 'Cómo agregar un cambio', null, ruta[0] === 'guia');
   }
