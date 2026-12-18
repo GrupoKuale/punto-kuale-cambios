@@ -14,6 +14,41 @@ Cada cambio es un bloque que empieza con `##` y el título. Los más nuevos pued
 - Captura: capturas/nombre-del-archivo.png | Pie de foto: cómo se ve ahora
 Descripción breve de lo que cambió y por qué.
 
+## Descarga de la información del candidato o de su CV
+- Fecha: 2026-12-18
+- Módulo: Reclutamiento
+- Tipo: Nuevo
+Ahora se puede **descargar la información** que el candidato llenó en el formulario de reclutamiento. Si el candidato **cargó su CV** en el formulario, en lugar de generar un documento nuevo se descarga ese mismo archivo.
+
+## Rechazo de candidatos como «Viable» o «No viable»
+- Fecha: 2026-12-18
+- Módulo: Reclutamiento
+- Tipo: Mejora
+Al rechazar a un candidato ahora aparecen dos botones: **Viable** y **No viable**, además del motivo de rechazo y la opción de enviar o no el correo.
+- El candidato queda con una **etiqueta** «Viable» o «No viable».
+- Al filtrar por **rechazados**, la etiqueta se ve en cada candidato.
+
+## Reingreso de candidatos al proceso de contratación
+- Fecha: 2026-12-18
+- Módulo: Reclutamiento
+- Tipo: Mejora
+Un candidato archivado o rechazado se puede **volver a enviar al proceso de contratación**. El movimiento queda registrado en el historial, marcado en **color amarillo**.
+
+## Campos de fechas renombrados en el formulario de bajas
+- Fecha: 2026-12-18
+- Módulo: Bajas
+- Tipo: Mejora
+Se cambió el nombre de dos campos para que sean más claros:
+- **Fecha de baja IMSS** ahora se llama **Último día laborado**.
+- **Fecha de baja del sistema** ahora se llama **Fecha de renuncia**.
+
+## Botón «Formato de finiquito» en el proceso de baja
+- Fecha: 2026-12-18
+- Módulo: Bajas
+- Sección: Proceso de baja
+- Tipo: Nuevo
+En el formulario de **Proceso de baja** hay un botón nuevo, **Formato de finiquito**. Al presionarlo se descarga el formato de finiquito ya generado con los datos de la baja.
+
 ## Corrección del error HTTP 500 al guardar una nueva promoción
 - Fecha: 2026-12-18
 - Módulo: Business Intelligence
