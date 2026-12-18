@@ -1,4 +1,4 @@
-@font-face{font-family:"Newsreader";font-style:normal;font-weight:500 600;font-display:swap;src:url(../assets/fuentes/newsreader.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:600 800;font-display:swap;src:url(../assets/fuentes/plus-jakarta-sans.woff2) format("woff2")}
 @font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(../assets/fuentes/instrument-sans.woff2) format("woff2")}
 :root{
   color-scheme:light;
@@ -7,7 +7,7 @@
   --linea:#e6e8eb; --fondo:#ffffff; --fondo-suave:#f7f7f8;
   --topbar:60px; --ancho-lat:272px; --ancho-toc:236px;
   --fuente:"Instrument Sans",Arial,"Helvetica Neue",Helvetica,sans-serif;
-  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --serif:"Plus Jakarta Sans","Instrument Sans",Arial,sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:96px}
@@ -325,22 +325,22 @@ body{background:var(--fondo)}
 .content{overflow-x:clip}
 html,body{overflow-x:hidden}
 
-/* ===== Tipografía editorial ===== */
+/* ===== Tipografía de títulos (sans bold) ===== */
 body{font-size:16.5px}
-h1,h2,h3,.stat b,.term h3,.gl-grupo h2,.pend-t,.mod-card b{font-family:var(--serif);font-weight:600}
-.content h1{font-size:46px;line-height:1.08;letter-spacing:-.02em;font-weight:500}
-.hero h1{font-size:50px}
-.content h2{font-size:31px;letter-spacing:-.012em;font-weight:500}
-.content h3{font-size:23px;font-weight:600;letter-spacing:-.005em}
+h1,h2,h3,.stat b,.term h3,.gl-grupo h2,.pend-t,.mod-card b{font-family:var(--serif);font-weight:700}
+.content h1{font-size:42px;line-height:1.1;letter-spacing:-.03em;font-weight:800}
+.hero h1{font-size:46px}
+.content h2{font-size:28px;letter-spacing:-.025em;font-weight:800}
+.content h3{font-size:21px;font-weight:700;letter-spacing:-.02em}
 .entrada h3{line-height:1.25}
-.stat b{font-size:34px;font-weight:500}
-.stat b.chico{font-size:26px}
-.term h3{font-size:20px}
-.content .gl-grupo h2{font-size:40px}
-.mod-card b{font-size:18px}
-.pend-t{font-size:17px}
+.stat b{font-size:32px;font-weight:800;letter-spacing:-.03em}
+.stat b.chico{font-size:23px}
+.term h3{font-size:18px;letter-spacing:-.01em}
+.content .gl-grupo h2{font-size:38px;font-weight:800}
+.mod-card b{font-size:16.5px}
+.pend-t{font-size:16px}
 .brand-doc{font-family:var(--fuente)}
-@media (max-width:860px){.content h1,.hero h1{font-size:34px}.content h2{font-size:26px}.stat b{font-size:30px}}
+@media (max-width:860px){.content h1,.hero h1{font-size:31px}.content h2{font-size:24px}.stat b{font-size:28px}}
 
 /* ===== Botón de tema ===== */
 .tema-btn{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--linea);background:var(--superficie);color:var(--gris);border-radius:10px;padding:0;flex-shrink:0}

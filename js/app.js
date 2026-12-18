@@ -405,10 +405,6 @@
       document.documentElement.setAttribute('data-tema', t);
       try { localStorage.setItem('pk-tema', t); } catch (e) {}
     });
-    if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
-      var guardado = null; try { guardado = localStorage.getItem('pk-tema'); } catch (x) {}
-      if (!guardado) document.documentElement.setAttribute('data-tema', e.matches ? 'oscuro' : 'claro');
-    });
     $('#btn-menu').addEventListener('click', function () { document.body.classList.toggle('menu-abierto'); });
     $('#scrim').addEventListener('click', function () { document.body.classList.remove('menu-abierto'); });
     $('#contenido').addEventListener('click', function (e) {
