@@ -171,7 +171,7 @@
     var pend = D.entradas.filter(function (e) { return e.estado === 'desplegar'; });
     var prod = D.entradas.filter(function (e) { return e.estado === 'produccion'; }).length;
     var ultima = D.entradas.length ? fechaLarga(D.entradas[0].fecha).replace(/ de (\w{3})\w* de (\d{4})$/, ' $1 $2') : '—';
-    var html = '<section class="hero">' + md(intro, {}) +
+    var html = '<section class="hero zona-glass">' + md(intro, {}) +
       '<div class="stats">' +
       '<div class="stat"><b>' + D.entradas.length + '</b><span>cambios registrados</span></div>' +
       '<div class="stat"><b>' + prod + '</b><span>ya en producción</span></div>' +
@@ -183,8 +183,8 @@
           return '<a class="pend" href="#/registro/' + e.id + '"><span class="pend-t">' + inline(e.titulo) + '</span><span class="pend-m">' + esc(e.modulo) + ' · ' + fechaLarga(e.fecha) + '</span></a>';
         }).join('') + '</div>';
     }
-    html += '<h2 id="ultimas-actualizaciones">Últimas actualizaciones</h2><div class="entradas">' + ult.map(function (e) { return htmlEntrada(e, true); }).join('') + '</div>' +
-      '<a class="mas-link" href="#/registro">Ver el registro completo →</a>' +
+    html += '<div class="zona-glass"><h2 id="ultimas-actualizaciones">Últimas actualizaciones</h2><div class="entradas">' + ult.map(function (e) { return htmlEntrada(e, true); }).join('') + '</div>' +
+      '<a class="mas-link" href="#/registro">Ver el registro completo →</a></div>' +
       '<h2 id="modulos">Módulos</h2><p class="sec-sub">Cada módulo es un área del sistema. Entra para ver solo su historial.</p><div class="mod-grid">' + mods.map(function (m) {
         var n = entradasDe(m.slug).length;
         return '<a class="mod-card' + (n ? '' : ' vacia') + '" href="#/modulo/' + m.slug + '"><b>' + esc(m.nombre) + '</b><p>' + esc(m.resumen || 'Cambios del módulo ' + m.nombre + '.') + '</p><small>' + (n ? n + (n === 1 ? ' cambio' : ' cambios') : 'Sin cambios aún') + '</small></a>';
