@@ -166,32 +166,55 @@
   }
 
   function vistaInicio() {
-    var ult = D.entradas.slice(0, 4), mods = modulosTodos();
-    var ultima = D.entradas.length ? D.entradas[0].fecha : '';
-    return '<p class="eyebrow">Bienvenidos</p>' + md(D.inicio, {}) +
-      '<div class="stats"><div class="stat"><b>' + D.entradas.length + '</b><span>cambios registrados</span></div>' +
-      '<div class="stat"><b>' + mods.length + '</b><span>módulos</span></div>' +
-      '<div class="stat"><b>' + (ultima ? fechaLarga(ultima).replace(/ de (\d{4})$/, ' $1') : '—') + '</b><span>último cambio</span></div></div>' +
-      '<h2 id="ultimos-cambios">Últimos cambios</h2><div class="entradas">' + ult.map(function (e) { return htmlEntrada(e, true); }).join('') + '</div>' +
-      '<a class="mas-link" href="#/registro">Ver todo el registro →</a>' +
-      '<h2 id="modulos">Módulos</h2><div class="mod-grid">' + mods.map(function (m) {
+    var intro = D.inicio.split(/^##\s/m)[0];
+    var mods = modulosTodos(), ult = D.entradas.slice(0, 4);
+    var pend = D.entradas.filter(function (e) { return e.estado === 'desplegar'; });
+    var prod = D.entradas.filter(function (e) { return e.estado === 'produccion'; }).length;
+    var ultima = D.entradas.length ? fechaLarga(D.entradas[0].fecha).replace(/ de (\w{3})\w* de (\d{4})$/, ' $1 $2') : '—';
+    var html = '<section class="hero">' + md(intro, {}) +
+      '<div class="stats">' +
+      '<div class="stat"><b>' + D.entradas.length + '</b><span>cambios registrados</span></div>' +
+      '<div class="stat"><b>' + prod + '</b><span>ya en producción</span></div>' +
+      '<div class="stat"><b>' + pend.length + '</b><span>por desplegar</span></div>' +
+      '<div class="stat"><b class="chico">' + ultima + '</b><span>última actualización</span></div></div></section>';
+    if (pend.length) {
+      html += '<h2 id="por-desplegar">Próximamente en producción</h2><p class="sec-sub">Ya están hechos, pero todavía no se publican en puntokuale.mx.</p><div class="pend-list">' +
+        pend.map(function (e) {
+          return '<a class="pend" href="#/registro/' + e.id + '"><span class="pend-t">' + inline(e.titulo) + '</span><span class="pend-m">' + esc(e.modulo) + ' · ' + fechaLarga(e.fecha) + '</span></a>';
+        }).join('') + '</div>';
+    }
+    html += '<h2 id="ultimas-actualizaciones">Últimas actualizaciones</h2><div class="entradas">' + ult.map(function (e) { return htmlEntrada(e, true); }).join('') + '</div>' +
+      '<a class="mas-link" href="#/registro">Ver el registro completo →</a>' +
+      '<h2 id="modulos">Módulos</h2><p class="sec-sub">Cada módulo es un área del sistema. Entra para ver solo su historial.</p><div class="mod-grid">' + mods.map(function (m) {
         var n = entradasDe(m.slug).length;
-        return '<a class="mod-card" href="#/modulo/' + m.slug + '"><b>' + esc(m.nombre) + '</b><p>' + esc(m.resumen || 'Cambios del módulo ' + m.nombre + '.') + '</p><small>' + n + (n === 1 ? ' cambio' : ' cambios') + '</small></a>';
-      }).join('') + '</div>';
+        return '<a class="mod-card' + (n ? '' : ' vacia') + '" href="#/modulo/' + m.slug + '"><b>' + esc(m.nombre) + '</b><p>' + esc(m.resumen || 'Cambios del módulo ' + m.nombre + '.') + '</p><small>' + (n ? n + (n === 1 ? ' cambio' : ' cambios') : 'Sin cambios aún') + '</small></a>';
+      }).join('') + '</div>' +
+      '<h2 id="como-leer">Cómo leer este sitio</h2><div class="guia-grid">' +
+      '<div class="guia-card"><h4>Estado</h4><p><span class="estado-tag e-produccion">En producción</span> Ya está en vivo, puedes usarlo hoy.</p><p><span class="estado-tag e-desplegar">Por desplegar</span> Está listo, pero aún no se publica.</p></div>' +
+      '<div class="guia-card"><h4>Tipo de cambio</h4><p><span class="tag t-nuevo">Nuevo</span> Algo que no existía.</p><p><span class="tag t-mejora">Mejora</span> Un ajuste a algo existente.</p><p><span class="tag t-correccion">Corrección</span> Un error arreglado.</p><p><span class="tag t-aviso">Aviso</span> Información sin cambio técnico.</p></div>' +
+      '<div class="guia-card"><h4>¿Una palabra rara?</h4><p>Consulta el <a href="#/glosario">Glosario</a>: explica los términos sin tecnicismos.</p><h4 style="margin-top:14px">Buscar</h4><p>Presiona <kbd>Ctrl K</kbd> o usa el buscador de arriba.</p></div></div>';
+    return html;
   }
 
+  function filtrada() {
+    return D.entradas.filter(function (e) { return (!filtro.tipo || e.tipo === filtro.tipo) && (!filtro.modulo || e.moduloSlug === filtro.modulo) && (!filtro.estado || e.estado === filtro.estado); });
+  }
   function barraFiltros() {
-    var pills = function (items, clave) {
-      return items.map(function (it) { return '<button class="pill' + (filtro[clave] === it[0] ? ' on' : '') + '" data-f="' + clave + '" data-v="' + esc(it[0]) + '">' + esc(it[1]) + '</button>'; }).join('');
+    var seg = function (items, clave) {
+      return '<div class="seg" role="group">' + items.map(function (it) {
+        return '<button class="' + (filtro[clave] === it[0] ? 'on' : '') + (clave === 'estado' && it[0] ? ' s-' + it[0] : '') + '" data-f="' + clave + '" data-v="' + esc(it[0]) + '">' + esc(it[1]) + '</button>';
+      }).join('') + '</div>';
     };
     var tipos = [['', 'Todos']].concat(Object.keys(TIPOS).map(function (k) { return [k, TIPOS[k]]; }));
-    var mods = [['', 'Todos']].concat(modulosTodos().map(function (m) { return [m.slug, m.nombre]; }));
     var estados = [['', 'Todos'], ['produccion', 'En producción'], ['desplegar', 'Por desplegar']];
-    return '<div class="filtros"><div class="fila"><span class="et">Estado</span>' + pills(estados, 'estado') + '</div><div class="fila"><span class="et">Tipo</span>' + pills(tipos, 'tipo') + '</div>' +
-      '<div class="fila"><span class="et">Módulo</span>' + pills(mods, 'modulo') + '</div></div>';
+    var opts = '<option value="">Todos los módulos</option>' + modulosTodos().map(function (m) { return '<option value="' + m.slug + '"' + (filtro.modulo === m.slug ? ' selected' : '') + '>' + esc(m.nombre) + '</option>'; }).join('');
+    return '<div class="fbar"><div class="fgrp"><span class="et">Estado</span>' + seg(estados, 'estado') + '</div>' +
+      '<div class="fgrp"><label class="et" for="f-modulo">Módulo</label><div class="selwrap"><select id="f-modulo">' + opts + '</select></div></div>' +
+      '<div class="fgrp fg-tipo"><span class="et">Tipo</span>' + seg(tipos, 'tipo') + '</div>' +
+      '<div class="fres"><span id="f-cuenta"></span><button class="limpiar" id="f-limpiar" type="button">Limpiar filtros</button></div></div>';
   }
   function listaRegistro() {
-    var lista = D.entradas.filter(function (e) { return (!filtro.tipo || e.tipo === filtro.tipo) && (!filtro.modulo || e.moduloSlug === filtro.modulo) && (!filtro.estado || e.estado === filtro.estado); });
+    var lista = filtrada();
     if (!lista.length) return '<div class="vacio">No hay cambios con esos filtros.</div>';
     var html = '', mes = '';
     lista.forEach(function (e) {
@@ -201,8 +224,15 @@
     });
     return html + '</div>';
   }
+  function refrescarLista() {
+    $('#lista-registro').innerHTML = listaRegistro();
+    var n = filtrada().length, hay = filtro.tipo || filtro.modulo || filtro.estado;
+    $('#f-cuenta').textContent = n + (n === 1 ? ' cambio' : ' cambios');
+    $('#f-limpiar').hidden = !hay;
+    renderToc();
+  }
   function vistaRegistro() {
-    return '<p class="eyebrow">Registro</p><h1>Registro de cambios</h1>' +
+    return '<h1>Registro de cambios</h1>' +
       '<p class="lead">Todo lo que se ha actualizado en puntokuale.mx, del más reciente al más antiguo. Las capturas muestran el estado actual, ya con el cambio hecho.</p>' +
       barraFiltros() + '<div id="lista-registro">' + listaRegistro() + '</div>';
   }
@@ -211,7 +241,7 @@
     var m = modulosTodos().filter(function (x) { return x.slug === s; })[0];
     if (!m) return vistaNoEncontrada();
     var es = entradasDe(s);
-    return '<p class="eyebrow">Módulos</p><h1>' + esc(m.nombre) + '</h1>' +
+    return '<p class="crumb"><a href="#/">Inicio</a> / Módulos</p><h1>' + esc(m.nombre) + '</h1>' +
       (m.resumen ? '<p class="lead">' + inline(m.resumen) + '</p>' : '') + md(m.cuerpo, {}) +
       '<h2 id="historial">Historial de cambios</h2>' +
       (es.length ? '<div class="entradas">' + es.map(function (e) { return htmlEntrada(e, false); }).join('') + '</div>' : '<div class="vacio">Todavía no hay cambios registrados para este módulo.</div>');
@@ -223,20 +253,31 @@
     return { intro: intro.replace(/^#\s+.*$/m, '').trim(), terminos: t };
   }
   function vistaGlosario() {
-    var g = terminosGlosario(), usados = {};
-    return '<p class="eyebrow">Referencia</p><h1>Glosario</h1>' + (g.intro ? '<p class="lead">' + inline(g.intro) + '</p>' : '') +
-      g.terminos.map(function (t) { return '<h2 id="' + slug(t.titulo) + '">' + inline(t.titulo) + '</h2>' + md(t.lineas.join('\n'), usados); }).join('');
+    var g = terminosGlosario(), grupos = {}, letras = [];
+    g.terminos.forEach(function (t) {
+      var l = norm(t.titulo).charAt(0).toUpperCase();
+      if (!grupos[l]) { grupos[l] = []; letras.push(l); }
+      grupos[l].push(t);
+    });
+    return '<h1>Glosario</h1>' + (g.intro ? '<p class="lead">' + inline(g.intro) + '</p>' : '') +
+      '<div class="gl-tools"><div class="gl-buscar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="g-filtro" type="search" placeholder="Filtrar términos…" autocomplete="off"></div>' +
+      '<div class="gl-letras">' + letras.map(function (l) { return '<a href="#" data-letra="' + l + '">' + l + '</a>'; }).join('') + '</div></div>' +
+      '<div id="gl-lista">' + letras.map(function (l) {
+        return '<section class="gl-grupo" data-g="' + l + '"><h2 id="letra-' + l.toLowerCase() + '">' + l + '</h2><div class="gl-grid">' +
+          grupos[l].map(function (t) { return '<article class="term" id="' + slug(t.titulo) + '"><h3>' + inline(t.titulo) + '</h3>' + md(t.lineas.join('\n'), {}).replace(/<h[1-4]/g, '<h5').replace(/<\/h[1-4]>/g, '</h5>') + '</article>'; }).join('') + '</div></section>';
+      }).join('') + '</div><div class="vacio" id="gl-vacio" hidden>Ningún término coincide con tu búsqueda.</div>';
   }
   function vistaNoEncontrada() { return '<h1>Página no encontrada</h1><p><a href="#/">Volver al inicio</a></p>'; }
 
   /* ---------- navegación lateral ---------- */
   function renderSidebar(ruta) {
     var mods = modulosTodos();
-    var a = function (href, txt, n, act) { return '<a href="' + href + '" class="' + (act ? 'activo' : '') + '"><span>' + esc(txt) + '</span>' + (n != null ? '<span class="n">' + n + '</span>' : '') + '</a>'; };
+    var a = function (href, txt, n, act) { return '<a href="' + href + '" class="' + (act ? 'activo' : '') + '"><span>' + esc(txt) + '</span>' + (n ? '<span class="n">' + n + '</span>' : '') + '</a>'; };
     $('#sidebar').innerHTML =
-      '<h4>Inicio</h4>' + a('#/', 'Bienvenidos', null, ruta[0] === '') + a('#/registro', 'Registro de cambios', D.entradas.length, ruta[0] === 'registro') +
+      '<h4>General</h4>' + a('#/', 'Últimas actualizaciones', null, ruta[0] === '') + a('#/registro', 'Registro de cambios', D.entradas.length, ruta[0] === 'registro') +
       '<h4>Módulos</h4>' + mods.map(function (m) { return a('#/modulo/' + m.slug, m.nombre, entradasDe(m.slug).length, ruta[0] === 'modulo' && ruta[1] === m.slug); }).join('') +
-      '<h4>Referencia</h4>' + a('#/glosario', 'Glosario', null, ruta[0] === 'glosario');
+      '<h4>Referencia</h4>' + a('#/glosario', 'Glosario', null, ruta[0] === 'glosario') +
+      '<a class="side-cta" href="https://puntokuale.mx" target="_blank" rel="noopener">Ir a puntokuale.mx</a>';
   }
 
   /* ---------- tabla "En esta página" ---------- */
@@ -273,7 +314,7 @@
     else html = vistaNoEncontrada();
     c.innerHTML = html;
     document.title = (titulo === 'Registro de cambios' ? '' : titulo + ' · ') + 'Registro de cambios · Punto Kuale';
-    renderSidebar(r); renderToc();
+    renderSidebar(r); renderToc(); if (r[0] === 'registro') { var fc = $('#f-cuenta'); if (fc) { var nn = filtrada().length; fc.textContent = nn + (nn === 1 ? ' cambio' : ' cambios'); $('#f-limpiar').hidden = !(filtro.tipo || filtro.modulo || filtro.estado); } }
     document.body.classList.remove('menu-abierto');
     var objetivo = (r[0] === 'registro' || r[0] === 'glosario') && r[1] ? document.getElementById(r[1]) : null;
     if (objetivo) {
@@ -362,10 +403,21 @@
     $('#btn-menu').addEventListener('click', function () { document.body.classList.toggle('menu-abierto'); });
     $('#scrim').addEventListener('click', function () { document.body.classList.remove('menu-abierto'); });
     $('#contenido').addEventListener('click', function (e) {
-      var f = e.target.closest('.pill');
-      if (f) { filtro[f.dataset.f] = f.dataset.v; $$('.pill[data-f="' + f.dataset.f + '"]').forEach(function (p) { p.classList.toggle('on', p === f); }); $('#lista-registro').innerHTML = listaRegistro(); renderToc(); return; }
+      var f = e.target.closest('.seg button');
+      if (f) { filtro[f.dataset.f] = f.dataset.v; $$('.seg button[data-f="' + f.dataset.f + '"]').forEach(function (p) { p.classList.toggle('on', p === f); }); refrescarLista(); return; }
+      if (e.target.closest('#f-limpiar')) { filtro = { tipo: '', modulo: '', estado: '' }; $('#contenido').innerHTML = vistaRegistro(); refrescarLista(); return; }
+      var lt = e.target.closest('[data-letra]');
+      if (lt) { e.preventDefault(); var h = document.getElementById('letra-' + lt.dataset.letra.toLowerCase()); if (h) h.scrollIntoView({ behavior: 'smooth' }); return; }
       var im = e.target.closest('figure.captura img');
       if (im) { var lb = $('#lightbox'); $('img', lb).src = im.src; $('p', lb).textContent = im.dataset.pie || im.alt; lb.hidden = false; }
+    });
+    $('#contenido').addEventListener('change', function (e) { if (e.target.id === 'f-modulo') { filtro.modulo = e.target.value; refrescarLista(); } });
+    $('#contenido').addEventListener('input', function (e) {
+      if (e.target.id !== 'g-filtro') return;
+      var q = norm(e.target.value), vis = 0;
+      $$('.term').forEach(function (t) { var ok = !q || norm(t.textContent).indexOf(q) > -1; t.hidden = !ok; if (ok) vis++; });
+      $$('.gl-grupo').forEach(function (g) { g.hidden = !$$('.term:not([hidden])', g).length; });
+      $('#gl-vacio').hidden = vis > 0;
     });
     $('#lightbox').addEventListener('click', function () { this.hidden = true; });
   }
